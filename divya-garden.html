@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07131a"><title>For Divya ✨</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07131a;color:#fff2e8;font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,#02080d66)}
+.panel{position:fixed;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 22px;background:linear-gradient(#030c1222,#030c1280);transition:opacity 1s,transform 1s}
+.panel.hide{opacity:0;transform:translateY(-12px);pointer-events:none}.eyebrow{font:11px system-ui;letter-spacing:.32em;text-transform:uppercase;color:#e8c9b2}
+h1{font-size:clamp(48px,12vw,82px);font-weight:400;line-height:1;margin:17px 0;color:#fff2e8;text-shadow:0 0 32px #ff9fbe66}
+.sub{font-size:clamp(16px,4vw,20px);line-height:1.6;color:#f1dfe0;max-width:390px;margin:0 auto 26px}
+button{border:1px solid #f4c7d4aa;background:#ffdae51f;color:#fff4ee;padding:14px 25px;border-radius:999px;font:14px system-ui;letter-spacing:.08em;backdrop-filter:blur(10px);cursor:pointer}
+.note{position:fixed;z-index:3;left:50%;bottom:8%;transform:translateX(-50%);width:min(88%,460px);text-align:center;opacity:0;transition:opacity 1.4s;pointer-events:none;text-shadow:0 2px 18px #000}
+.note.show{opacity:1}.note strong{display:block;font-size:clamp(27px,7vw,42px);font-weight:400;color:#ffd4df;margin-bottom:12px}.note p{font-size:clamp(15px,3.8vw,18px);line-height:1.7;margin:0;color:#fff0e8}
+.hint{position:fixed;bottom:20px;left:0;right:0;text-align:center;font:10px system-ui;letter-spacing:.2em;color:#d8d6d0a8;z-index:2}
+</style></head>
+<body>
+<canvas id="sky"></canvas><div class="veil"></div>
+<section class="panel" id="intro"><div class="eyebrow">a tiny universe, made for you</div>
+<h1>For Divya <span style="color:#ffc2d2">✿</span></h1>
+<p class="sub">Some people make the ordinary feel a little more magical. I wanted to make you a place that feels that way.</p>
+<button id="begin">Step into your garden ✨</button></section>
+<section class="note" id="note"><strong>Divya, you make things bloom. ♡</strong><p>I hope this little corner of the universe makes you smile.<br>Made with care, just for you.</p></section>
+<div class="hint" id="hint">TAP THE SKY • WATCH THE LIGHTS</div>
+<script>
+(()=>{const c=document.getElementById('sky'),x=c.getContext('2d');let w,h,d=1,started=false,name=false,stars=[],blooms=[],flies=[];
+const R=(a,b)=>a+Math.random()*(b-a);
+function size(){d=Math.min(devicePixelRatio||1,1.6);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);stars=Array.from({length:Math.floor(w*h/9000)},()=>({x:R(0,w),y:R(0,h*.72),r:R(.4,1.5),p:R(0,6.28)}));blooms=Array.from({length:Math.min(110,Math.floor(w/5))},()=>({x:R(-20,w+20),y:R(h*.65,h+30),s:R(.5,1.15),h:R(330,385),lean:R(-.3,.3),p:R(0,6.28)}))}
+function flower(f,t){x.save();x.translate(f.x,f.y);x.rotate(f.lean+Math.sin(t*.0006+f.p)*.035);x.scale(f.s,f.s);x.strokeStyle='#426b59';x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(Math.sin(t*.0007+f.p)*7,-35,0,-82);x.stroke();x.fillStyle='#527e61';x.beginPath();x.ellipse(-8,-34,10,4,-.5,0,7);x.ellipse(8,-52,9,4,.5,0,7);x.fill();for(let k=0;k<7;k++){let a=k*Math.PI*2/7;x.save();x.translate(Math.cos(a)*12,-84+Math.sin(a)*9);x.rotate(a);x.fillStyle=`hsla(${f.h},85%,78%,.9)`;x.beginPath();x.ellipse(0,-8,5,11,0,0,7);x.fill();x.restore()}x.fillStyle='#f8d98c';x.shadowColor='#ffd88c';x.shadowBlur=9;x.beginPath();x.arc(0,-84,5,0,7);x.fill();x.restore()}
+function fly(f,t){let a=f.x+Math.sin(t*.0005+f.p)*f.a,b=f.y+Math.cos(t*.0007+f.p)*f.a*.6,g=x.createRadialGradient(a,b,0,a,b,13);g.addColorStop(0,'#fff0ad');g.addColorStop(.3,'#ffda8c88');g.addColorStop(1,'#ffda8c00');x.fillStyle=g;x.beginPath();x.arc(a,b,13,0,7);x.fill()}
+function draw(t){x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#071522');g.addColorStop(.56,'#173343');g.addColorStop(1,'#172b2b');x.fillStyle=g;x.fillRect(0,0,w,h);
+stars.forEach(s=>{x.fillStyle=`rgba(255,239,214,${.35+.55*(.5+.5*Math.sin(t*.001+s.p))})`;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});
+let m=x.createRadialGradient(w*.78,h*.2,2,w*.78,h*.2,85);m.addColorStop(0,'#ffe8be3b');m.addColorStop(1,'#ffe8be00');x.fillStyle=m;x.fillRect(w*.78-90,h*.2-90,180,180);x.fillStyle='#f6e5c2';x.beginPath();x.arc(w*.78,h*.2,17,0,7);x.fill();
+x.fillStyle='#102a2a';x.beginPath();x.moveTo(0,h*.68);x.quadraticCurveTo(w*.25,h*.53,w*.5,h*.69);x.quadraticCurveTo(w*.76,h*.54,w,h*.67);x.lineTo(w,h);x.lineTo(0,h);x.fill();
+blooms.sort((a,b)=>a.y-b.y).forEach(f=>flower(f,t));flies.forEach(f=>fly(f,t));if(name){x.save();x.textAlign='center';x.textBaseline='middle';let z=Math.min(w*.19,76);x.font=`italic ${z}px Georgia`;x.shadowColor='#ffd889';x.shadowBlur=24;x.fillStyle='#ffefbe';x.fillText('Divya',w/2,h*.43);x.font='22px Georgia';x.fillStyle='#ffcbda';x.fillText('♡',w/2,h*.43+z*.8);x.restore()}
+if(started&&Math.random()<.08)flies.push({x:R(0,w),y:R(h*.25,h*.72),p:R(0,6.28),a:R(8,32)});if(flies.length>65)flies.splice(0,flies.length-65);requestAnimationFrame(draw)}
+size();addEventListener('resize',size);requestAnimationFrame(draw);
+document.getElementById('begin').onclick=()=>{if(started)return;started=true;document.getElementById('intro').classList.add('hide');document.getElementById('note').classList.add('show');document.getElementById('hint').textContent='A GARDEN THAT GLOWS JUST FOR YOU';setTimeout(()=>name=true,1700)};
+c.addEventListener('pointerdown',e=>{for(let i=0;i<9;i++)flies.push({x:e.clientX+R(-35,35),y:e.clientY+R(-35,35),p:R(0,6.28),a:R(6,22)})});
+})();
+</script></body></html>
