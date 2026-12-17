@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#091522">
+<title>Divya's Little Universe ✨</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091522;color:#fff4ed;font-family:Georgia,serif}
+#scene{position:fixed;inset:0}canvas{display:block}
+#intro{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:linear-gradient(180deg,#08152166,#08152199);transition:opacity 1.2s,visibility 1.2s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.kicker{font:10px system-ui;letter-spacing:.34em;text-transform:uppercase;color:#f5d6b6}
+h1{font-size:clamp(48px,13vw,82px);font-weight:400;margin:16px 0;color:#fff0e4;text-shadow:0 0 34px #ffc4d766}
+#intro p{max-width:340px;font-size:17px;line-height:1.6;color:#f1ded9;margin:0 0 26px}
+button{border:1px solid #f6d4d5aa;background:#fbd9e522;color:#fff7f0;padding:14px 24px;border-radius:999px;font:13px system-ui;letter-spacing:.08em;backdrop-filter:blur(8px)}
+#message{position:fixed;z-index:2;left:50%;bottom:5%;transform:translateX(-50%);width:min(90%,480px);text-align:center;opacity:0;transition:opacity 1.8s;pointer-events:none;text-shadow:0 2px 18px #07101b}
+#message.show{opacity:1}#message h2{font-size:clamp(28px,7vw,43px);font-weight:400;color:#ffd6e2;margin:0 0 10px}
+#message p{font-size:clamp(14px,3.8vw,18px);line-height:1.65;margin:0;color:#fff2e9}
+#message .last{margin-top:12px;color:#ffe1d7;font-style:italic;font-size:clamp(13px,3.5vw,16px)}
+#hint{position:fixed;z-index:2;bottom:17px;left:0;right:0;text-align:center;font:9px system-ui;letter-spacing:.22em;color:#fff9;pointer-events:none}
+#loading{position:fixed;z-index:5;inset:0;background:#091522;display:grid;place-items:center;font:12px system-ui;letter-spacing:.2em;color:#f6d7bd;transition:opacity .7s}
+#loading.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="loading">GROWING A LITTLE UNIVERSE…</div>
+<section id="intro"><div class="kicker">a little universe made with love</div><h1>For Divya ✿</h1><p>Follow the lights. There's a little garden waiting for you.</p><button id="enter">ENTER YOUR GARDEN ✨</button></section>
+<section id="message"><h2>Divya, you make things bloom. ♡</h2><p>I hope this little corner of the universe makes you smile.<br>Made with care, just for you.</p><p class="last">“I can't give you a garden full of real stars, but I can make you a little universe where you will always shine. ❤️”</p></section>
+<div id="hint">A GARDEN THAT GLOWS JUST FOR YOU</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#f2a66f');scene.fog=new THREE.FogExp2('#d88b70',.012);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,180);camera.position.set(0,16,34);
+const hemi=new THREE.HemisphereLight(0xffdfc1,0x243d39,1.65);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffc18b,2.4);sun.position.set(-12,22,12);scene.add(sun);
+const moonLight=new THREE.DirectionalLight(0x9bb9ff,0);moonLight.position.set(10,18,-8);scene.add(moonLight);
+const groundMat=new THREE.MeshStandardMaterial({color:0x456d50,roughness:1});
+function heightAt(x,z){return .55*Math.sin(x*.16+z*.1)+.35*Math.cos(z*.24-x*.08)+.12*Math.sin(x*.42)}
+const geo=new THREE.PlaneGeometry(100,100,100,100);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z)-.3)}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,groundMat);ground.position.z=-12;scene.add(ground);
+const hillMat=new THREE.MeshStandardMaterial({color:0x36594c,roughness:1});
+for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),hillMat);hill.scale.set(9+Math.random()*7,2+Math.random()*3,4+Math.random()*3);hill.position.set(-32+i*11,1+Math.random()*2,-28-Math.random()*9);scene.add(hill)}
+const stemMat=new THREE.MeshStandardMaterial({color:0x39714d,roughness:.9});
+const petalMats=[0xf28ca7,0xf6b3c2,0xd98ab4,0xf2a46d,0xe9a6d1,0xffc5a6].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.7,emissive:c,emissiveIntensity:.025,side:THREE.DoubleSide}));
+const centerMat=new THREE.MeshStandardMaterial({color:0xf8d77d,roughness:.65,emissive:0x8d5a20,emissiveIntensity:.12});
+const stemGeo=new THREE.CylinderGeometry(.035,.055,1.6,5);
+const petalGeo=new THREE.SphereGeometry(1,8,6);petalGeo.scale(.16,.34,.09);
+const centerGeo=new THREE.SphereGeometry(.13,10,8);
+const flowers=[];
+for(let i=0;i<330;i++){
+ let x=(Math.random()-.5)*65,z=-3-Math.random()*42,y=heightAt(x,z)-.15;
+ if(Math.abs(x)<2&&z>-15&&z<-5)continue;
+ const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=Math.random()*Math.PI*2;
+ const stem=new THREE.Mesh(stemGeo,stemMat);stem.position.y=.8;g.add(stem);
+ const leaf=new THREE.Mesh(new THREE.SphereGeometry(.19,7,5),stemMat);leaf.scale.set(1,.25,2.1);leaf.position.set(.15,.52,.04);leaf.rotation.z=-.5;g.add(leaf);
+ const col=petalMats[Math.floor(Math.random()*petalMats.length)];
+ const bloom=new THREE.Group();bloom.position.y=1.65+Math.random()*.35;g.add(bloom);
+ for(let p=0;p<7;p++){let a=p*Math.PI*2/7;let pet=new THREE.Mesh(petalGeo,col);pet.position.set(Math.cos(a)*.23,.02,Math.sin(a)*.23);pet.rotation.y=-a;pet.rotation.z=-.3; bloom.add(pet)}
+ const center=new THREE.Mesh(centerGeo,centerMat);center.position.y=.07;bloom.add(center);
+ g.scale.setScalar(.55+Math.random()*.75);g.userData.phase=Math.random()*6.28;g.userData.bloom=bloom;scene.add(g);flowers.push(g)
+}
+const grassGeo=new THREE.ConeGeometry(.035,.65,3);grassGeo.translate(0,.32,0);
+const grassMat=new THREE.MeshStandardMaterial({color:0x63845b,roughness:1});
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,1700);const dummy=new THREE.Object3D();
+for(let i=0;i<1700;i++){let x=(Math.random()-.5)*70,z=-2-Math.random()*42;dummy.position.set(x,heightAt(x,z)-.05,z);dummy.rotation.set((Math.random()-.5)*.25,Math.random()*6.28,(Math.random()-.5)*.25);let s=.5+Math.random()*.8;dummy.scale.set(s,s,s);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}scene.add(grass);
+const starGeo=new THREE.BufferGeometry(),starN=900,starPos=new Float32Array(starN*3);for(let i=0;i<starN;i++){starPos[i*3]=(Math.random()-.5)*100;starPos[i*3+1]=8+Math.random()*35;starPos[i*3+2]=-48+Math.random()*-35}starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffedce,size:.16,transparent:true,opacity:0}));scene.add(stars);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(2.1,28,20),new THREE.MeshBasicMaterial({color:0xffe8c4}));moon.position.set(18,17,-43);moon.visible=false;scene.add(moon);
+const fireN=180,fireGeo=new THREE.BufferGeometry(),firePos=new Float32Array(fireN*3),fireColors=[];for(let i=0;i<fireN;i++){firePos[i*3]=(Math.random()-.5)*38;firePos[i*3+1]=Math.random()*10+.5;firePos[i*3+2]=-5-Math.random()*34;fireColors.push(1,.78,.42)}fireGeo.setAttribute('position',new THREE.BufferAttribute(firePos,3));fireGeo.setAttribute('color',new THREE.Float32BufferAttribute(fireColors,3));const fireflies=new THREE.Points(fireGeo,new THREE.PointsMaterial({size:.28,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(fireflies);
+let started=false,progress=0,night=0,last=0;
+const nameCanvas=document.createElement('canvas');nameCanvas.width=900;nameCanvas.height=220;const nc=nameCanvas.getContext('2d');nc.font='italic 170px Georgia';nc.textAlign='center';nc.textBaseline='middle';nc.fillStyle='white';nc.fillText('Divya',450,112);
+const nameTex=new THREE.CanvasTexture(nameCanvas);nameTex.colorSpace=THREE.SRGBColorSpace;
+const nameMat=new THREE.MeshBasicMaterial({map:nameTex,transparent:true,opacity:0,depthWrite:false});
+const namePlane=new THREE.Mesh(new THREE.PlaneGeometry(15,3.7),nameMat);namePlane.position.set(0,7,-5);scene.add(namePlane);
+const heartCanvas=document.createElement('canvas');heartCanvas.width=128;heartCanvas.height=128;const hc=heartCanvas.getContext('2d');hc.font='100px Georgia';hc.textAlign='center';hc.fillStyle='#ffd4e3';hc.fillText('♡',64,94);const heartTex=new THREE.CanvasTexture(heartCanvas);heartTex.colorSpace=THREE.SRGBColorSpace;const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,opacity:0}));heart.scale.set(1.2,1.2,1);heart.position.set(0,4.4,-4.8);scene.add(heart);
+function smooth(a,b,v){let t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
+function animate(ms){requestAnimationFrame(animate);let dt=Math.min((ms-last)/1000,.04);last=ms;if(started)progress=Math.min(1,progress+dt/18);night=smooth(.32,.82,progress);
+let dayColor=new THREE.Color('#f2a66f'),nightColor=new THREE.Color('#071522');scene.background=dayColor.clone().lerp(nightColor,night);scene.fog.color.copy(new THREE.Color('#d88b70').lerp(new THREE.Color('#0a1b31'),night));
+hemi.intensity=1.65*(1-night)+.42*night;sun.intensity=2.4*(1-night);moonLight.intensity=.85*night;groundMat.color.setHex(0x456d50).lerp(new THREE.Color(0x152d30),night);stars.material.opacity=night;fireflies.material.opacity=night;
+moon.visible=night>.45;nameMat.opacity=smooth(.78,.98,progress);heart.material.opacity=nameMat.opacity;
+camera.position.x=Math.sin(ms*.00012)*.7;camera.position.y=16-10*smooth(0,.6,progress);camera.position.z=34-22*smooth(0,.68,progress);camera.lookAt(0,2,-12);
+flowers.forEach(f=>{let p=f.userData.phase;f.rotation.z=Math.sin(ms*.0008+p)*.035;f.userData.bloom.rotation.z=Math.sin(ms*.001+p)*.06});
+const fp=fireGeo.attributes.position;for(let i=0;i<fireN;i++){let j=i*3;fp.array[j]+=Math.sin(ms*.0005+i)*dt*.12;fp.array[j+1]+=(Math.cos(ms*.0007+i*1.7))*.002; if(fp.array[j]>24)fp.array[j]=-24}fp.needsUpdate=true;
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)});
+document.querySelector('#enter').addEventListener('click',()=>{if(started)return;started=true;document.querySelector('#intro').classList.add('hide');document.querySelector('#message').classList.add('show')});
+document.querySelector('#loading').classList.add('off');setTimeout(()=>document.querySelector('#loading').remove(),800);
+</script></body></html>
