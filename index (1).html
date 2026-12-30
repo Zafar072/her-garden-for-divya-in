@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Magical New Year With Divya ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#150c38;color:#fff;font-family:Quicksand,sans-serif}
+canvas{display:block;touch-action:none}
+button{font:700 15px Quicksand,sans-serif;color:#fff;background:#e8438f;border:0;border-radius:30px;padding:12px 20px;box-shadow:0 0 18px #ff5fa899;cursor:pointer}
+.ui{position:fixed;left:0;right:0;display:flex;gap:10px;justify-content:center;align-items:center;padding:0 12px}
+#top{top:calc(10px + env(safe-area-inset-top))}
+#bot{bottom:calc(18px + env(safe-area-inset-bottom));flex-direction:column;text-align:center}
+#cap{background:#190e40cc;padding:10px 18px;border-radius:18px;max-width:420px;line-height:1.4}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+h1{font:400 clamp(38px,11vw,76px) 'Great Vibes',cursive;margin:10px;text-shadow:0 0 24px #ff5fa8}
+#start{background:radial-gradient(#4b237acc,#150c38ee)}
+#end{justify-content:flex-start;overflow:auto;background:#10082a88;opacity:0;pointer-events:none;transition:opacity 3s}
+#end.on{opacity:1;pointer-events:auto}
+#end>div{margin:auto;max-width:520px;text-shadow:0 2px 8px #000;line-height:1.55}
+#end h2{font-size:clamp(28px,8vw,52px);margin:0;color:#ffd6f0;text-shadow:0 0 20px #ff4fa0}
+.heart{font-size:64px;animation:beat 1.2s infinite;display:block}
+@keyframes beat{15%,45%{transform:scale(1.3)}30%{transform:scale(1)}}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="top" class="ui" hidden><button id="music">Music: on</button><button id="dress">Change outfits</button></div>
+<div id="bot" class="ui" hidden><div id="cap"></div><div><button id="back">Back</button> <button id="next">Next stop</button></div></div>
+<div id="start" class="screen"><h1>A Magical New Year With Divya ❤️</h1><p>Turn your sound on. Tap the pictures, screen or characters along the way.</p><button id="go">Enter the island</button></div>
+<div id="end" class="screen"><div>
+<h2>HAPPY NEW YEAR 2027</h2>
+<h1>Dear Divya ❤️</h1>
+<p>Another year, another beautiful beginning.</p>
+<p>I don't know what the future holds, but I hope it brings us countless reasons to smile together.</p>
+<p>Thank you for being a special part of my life.</p>
+<p>May this year bring you happiness, success, peace and everything your heart wishes for.</p>
+<p>With love,<br>Zafar ❤️</p>
+<span class="heart">💖</span><button id="again">Walk the island again</button></div></div>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+/* ===== EDIT HERE ===== */
+const CONFIG={
+ photos:["photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg","photo5.jpg","photo6.jpg"],
+ memories:["Divya, my favourite hello","The day we first talked","That laugh of yours","Little moments, big smiles","Here's to 2027, together?"],
+ music:"", // e.g. "song.mp3"; empty plays the built-in melody
+ zafar:{skin:0xd9a47a,hair:0x1c1210,outfit:0x3b4a9f},
+ divya:{skin:0xf0bd93,hair:0x2a1612,outfit:0xe8438f}
+};
+
+const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
+const S=new THREE.Scene(), cam=new THREE.PerspectiveCamera(60,1,.5,900);
+S.fog=new THREE.Fog(0x35206b,70,260);
+const resize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?72:52;cam.updateProjectionMatrix()};
+addEventListener("resize",resize);resize();
+S.add(new THREE.HemisphereLight(0xb9a6ff,0x5a2a55,1.7));
+const sun=new THREE.DirectionalLight(0xffc4e4,1.1);sun.position.set(20,40,30);S.add(sun);
+
+const mats={};
+const M=c=>mats[c]||=new THREE.MeshLambertMaterial({color:c});
+const G=c=>new THREE.MeshBasicMaterial({color:c});
+function mesh(geo,mat,x=0,y=0,z=0,p=S){const m=new THREE.Mesh(geo,typeof mat=="number"?M(mat):mat);m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d), ball=(r,n=12)=>new THREE.SphereGeometry(r,n,n), cyl=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n);
+function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const glowTex=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"#fff");g.addColorStop(.25,"#fff9");g.addColorStop(1,"#fff0");x.fillStyle=g;x.fillRect(0,0,64,64)});
+const heartTex=canvasTex(64,64,x=>{x.fillStyle="#fff";x.font="56px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("♥",32,35)});
+function sprite(c,s,x,y,z,p=S,map=glowTex){const o=new THREE.Sprite(new THREE.SpriteMaterial({map,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));o.scale.setScalar(s);o.position.set(x,y,z);p.add(o);return o}
+
+function wrap(x,text,cx,cy,max,lh){const lines=[""];for(const w of text.split(" ")){const i=lines.length-1,t=(lines[i]+" "+w).trim();if(x.measureText(t).width>max&&lines[i])lines.push(w);else lines[i]=t}lines.forEach((l,i)=>x.fillText(l,cx,cy+(i-(lines.length-1)/2)*lh))}
+function card(x,w,h,text,size=64){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a1d6e");g.addColorStop(1,"#a92e72");x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle="#ffd58a";x.lineWidth=10;x.strokeRect(10,10,w-20,h-20);x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font=size+"px 'Great Vibes',cursive";wrap(x,text,w/2,h/2,w-70,size*1.15)}
+const sign=(text,w,h,y,p)=>mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTex(768,Math.round(768*h/w),(x,a,b)=>card(x,a,b,text,70))}),0,y,0,p);
+
+function bulbs(pts,p,c=0xffd58a,s=.9){const g=new THREE.BufferGeometry().setFromPoints(pts);const o=new THREE.Points(g,new THREE.PointsMaterial({map:glowTex,color:c,size:s,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));p.add(o);return o}
+const line=(a,b,n,sag=1)=>Array.from({length:n+1},(_,i)=>{const v=a.clone().lerp(b,i/n);v.y-=Math.sin(Math.PI*i/n)*sag;return v});
+const heartPts=(n,s,y,flat)=>Array.from({length:n},(_,i)=>{const t=i/n*6.283,a=16*Math.sin(t)**3*s,b=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*s;return flat?V(a,y,-b):V(a,y+b,0)});
+
+/* sea, sky, moon, island */
+const sea=mesh(new THREE.PlaneGeometry(900,900,60,60),new THREE.MeshPhongMaterial({color:0x17509a,emissive:0x0c1d52,shininess:90,flatShading:true}),0,-1.2,0);sea.rotation.x=-Math.PI/2;
+const seaPos=sea.geometry.attributes.position;
+mesh(ball(600,24),new THREE.ShaderMaterial({side:THREE.BackSide,fog:false,vertexShader:"varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"varying float h;void main(){gl_FragColor=vec4(mix(vec3(.42,.19,.55),vec3(.04,.04,.18),smoothstep(0.,.55,h)),1.);}"}));
+bulbs(Array.from({length:600},()=>V(rnd(-1,1),rnd(.08,1),rnd(-1,1)).normalize().multiplyScalar(500)),S,0xffffff,4).material.fog=false;
+[[9,0xfff4dc],[40,0x8a78d0]].forEach(([s,c])=>sprite(c,s*3,-90,100,-250).material.fog=false);
+mesh(cyl(36,39,2,48),0xb8739c,0,-1,0);mesh(cyl(39.5,41,.6,48),G(0x4fd8e0),0,-1.4,0);
+
+function palm(x,z){const g=new THREE.Group();g.position.set(x,0,z);S.add(g);const h=rnd(6,9);mesh(cyl(.25,.45,h,6),0x6b3f3a,0,h/2,0,g);for(let i=0;i<7;i++){const a=new THREE.Group();a.position.y=h;a.rotation.y=i*.9;g.add(a);const l=mesh(ball(1,6),0x1f8a78,1.8,-.3,0,a);l.scale.set(2,.12,.55);l.rotation.z=-.35}}
+for(let i=0;i<18;i++){const a=(i+.5)/18*6.283;palm(Math.sin(a)*32,Math.cos(a)*32)}
+for(let i=0;i<150;i++){const a=rnd(0,6.283),r=rnd(27,35),x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<6&&z>0)continue;if(i%3)mesh(ball(rnd(.4,1),6),[0x237a70,0xd94f9b,0x7b55d6][i%3],x,.2,z);else sprite([0xff6fb5,0x9d7bff,0x55c8ff][i%9/3|0],1.6,x,.5,z)}
+function lantern(x,z){mesh(box(.5,.6,.5),G(0xffd58a),x,.4,z);mesh(box(.65,.15,.65),0x3a2548,x,.78,z);sprite(0xffa85a,2.2,x,.5,z)}
+/* bridge */
+for(let z=35;z<64;z+=1)mesh(box(6,.25,.85),0x8a5345,0,0,z);
+for(const x of[-3,3]){for(let z=36;z<64;z+=4){mesh(cyl(.18,.18,2.4),0x5c352f,x,.6,z);lantern(x*1.2,z+2)}bulbs(line(V(x,1.8,36),V(x,1.8,62),45,.2),S)}
+
+/* stops */
+const stops=[], clicks=[];
+function place(a){const g=new THREE.Group();g.position.set(Math.sin(a)*23,0,Math.cos(a)*23);g.rotation.y=a+Math.PI;S.add(g);return g}
+function addStop(a,text){stops.push({text,at:V(Math.sin(a)*15,0,Math.cos(a)*15),cam:V(Math.sin(a)*1,8,Math.cos(a)*1),look:V(Math.sin(a)*23,3.5,Math.cos(a)*23)})}
+
+// 1 gate
+const gate=new THREE.Group();gate.position.z=29;S.add(gate);
+for(const x of[-5,5]){mesh(cyl(.35,.45,8),0x7a3f4f,x,4,0,gate);sprite(0xff6fb5,4,x,8,0,gate)}
+sign("Welcome Divya ❤️",9,2.6,8,gate);
+bulbs([...line(V(-5,7,0),V(5,7,0),25,.9),...line(V(-5,9.6,0),V(5,9.6,0),25,-1)],gate);
+for(let z=13;z<28;z+=2.5){lantern(-3,z);lantern(3,z)}
+stops.push({text:"Welcome, Divya. Walk in with me.",at:V(0,0,34),cam:V(0,7,49),look:V(0,4,29)});
+
+// 2 heart garden
+const A=i=>i*Math.PI/3;
+let g=place(A(1));
+bulbs(heartPts(70,.34,.3,true),g,0xff8fc8,1.3);bulbs(heartPts(70,.28,6),g,0xff4f9a,1.3);
+for(let i=0;i<50;i++){const x=rnd(-7,7),z=rnd(-3,2);mesh(cyl(.04,.04,.7,5),0x237a70,x,.35,z,g);sprite([0xff6fb5,0xc08cff,0x6fd0ff][i%3],1,x,.8,z,g)}
+sign("Every moment becomes special with you, Divya.",10,2.4,12.3,g);
+addStop(A(1),"Our heart garden");
+
+// 3 gallery
+g=place(A(2));mesh(box(13,9,.5),0x5a2342,0,4.5,-1,g);
+const frames=CONFIG.photos.map((src,i)=>{
+ const f=new THREE.Group();f.position.set((i%3-1)*4,6-(i/3|0)*3.8,0);g.add(f);
+ mesh(box(3.5,3.4,.25),G(0xffd58a),0,0,-.3,f);
+ const m=new THREE.MeshBasicMaterial({map:canvasTex(384,384,(x,w,h)=>card(x,w,h,"Our photo "+(i+1)))});
+ clicks.push(Object.assign(mesh(new THREE.PlaneGeometry(3.2,3.1),m,0,0,0,f),{userData:{photo:true}}));
+ new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;m.map=t;m.needsUpdate=true},undefined,()=>{});
+ return f});
+bulbs(line(V(-6,9.3,0),V(6,9.3,0),30,.6),g);
+addStop(A(2),"Our memory gallery. Tap a photo to bring it closer.");
+
+// 4 cinema
+g=place(A(3));let slide=0;
+const scr=document.createElement("canvas");scr.width=768;scr.height=432;
+const scrTex=new THREE.CanvasTexture(scr);scrTex.colorSpace=THREE.SRGBColorSpace;
+const drawScreen=()=>{card(scr.getContext("2d"),768,432,CONFIG.memories[slide%CONFIG.memories.length],76);scrTex.needsUpdate=true};
+mesh(box(12.6,7.4,.5),0x241238,0,5.5,-.4,g);
+const screen=mesh(new THREE.PlaneGeometry(11.8,6.6),new THREE.MeshBasicMaterial({map:scrTex}),0,5.5,0,g);screen.userData.screen=true;clicks.push(screen);
+for(const x of[-7,7]){mesh(box(1.4,4,1.4),0x1b1030,x,2,0,g);sprite(0x9d7bff,7,x,8,0,g)}
+for(let i=0;i<8;i++)mesh(box(1.6,.7,1),0xc9366f,(i%4-1.5)*2.8,.4,2+(i/4|0)*1.8,g);
+bulbs(line(V(-6,9.4,0),V(6,9.4,0),30,-.3),g);
+addStop(A(3),"Love Cinema. Tap the screen for the next memory.");
+
+// 5 ferris wheel
+g=place(A(4));const wheel=new THREE.Group();wheel.position.set(0,8.5,-4);g.add(wheel);const cabins=[];
+for(const r of[6.5,5.8])mesh(new THREE.TorusGeometry(r,.1,6,60),G(0xc08cff),0,0,0,wheel);
+for(let i=0;i<12;i++){const a=i*Math.PI/6,s=mesh(box(.08,6.5,.08),G(0x6fd0ff),-Math.sin(a)*3.25,Math.cos(a)*3.25,0,wheel);s.rotation.z=a;
+ const c=new THREE.Group();c.position.set(Math.cos(a)*6.5,Math.sin(a)*6.5,0);wheel.add(c);mesh(box(1,.8,.9),[0xff6fb5,0xffc15a,0x6fd0ff][i%3],0,-.5,0,c);sprite(0xff9ad0,1.6,0,0,0,c);cabins.push(c)}
+for(const x of[-3,3])mesh(cyl(.2,.3,9.4),0x8d7bd8,x/2,4.2,-4,g).rotation.z=x/9;
+addStop(A(4),"Round and round, and I'd still choose your side.");
+
+// 6 stage
+g=place(A(5));mesh(cyl(7,7.4,.6,32),0x3d2470,0,.3,0,g);
+const tiles=[];for(let i=0;i<15;i++)tiles.push(mesh(box(1.7,.1,1.3),G(0xffffff),(i%5-2)*1.8,.66,(i/5|0)*1.4-1,g));
+mesh(new THREE.TorusGeometry(6,.25,8,48,Math.PI),G(0xff6fb5),0,.5,-2.5,g);
+bulbs(heartPts(60,.22,9),g,0xff4f9a,1.4);
+sign("Divya, you make ordinary days feel like celebrations.",8,2.2,4.5,g).position.z=-2.4;
+const balloons=[];for(let i=0;i<14;i++){const x=(i<7?-1:1)*rnd(5,8),b=mesh(ball(.7),[0xff6fb5,0x9d7bff,0xffc15a][i%3],x,rnd(3,9),rnd(-2,1),g);b.scale.y=1.25;balloons.push(b)}
+addStop(A(5),"A stage just for you. Ready to light up 2027?");
+
+/* characters */
+function person(c,girl){const g=new THREE.Group(),own={skin:M(c.skin).clone(),hair:M(c.hair).clone(),outfit:M(c.outfit).clone()};S.add(g);
+ const limb=(x,y,len,mat)=>{const p=new THREE.Group();p.position.set(x,y,0);g.add(p);mesh(cyl(.17,.17,len),mat,0,-len/2,0,p);mesh(ball(.2,8),mat==own.outfit?own.skin:0x22183a,0,-len,0,p);return p};
+ const legs=[-.25,.25].map(x=>limb(x,1.2,1,girl?own.skin:M(0x252044)));
+ mesh(girl?cyl(.3,.75,1.3,16):cyl(.45,.4,1.2,16),own.outfit,0,1.75,0,g);
+ const arms=[-.55,.55].map(x=>limb(x,2.25,.9,own.outfit));
+ mesh(ball(.72,20),own.skin,0,3,0,g);
+ const h=mesh(ball(.77,20),own.hair,0,3.17,-.13,g);h.scale.y=.92;
+ if(girl){mesh(cyl(.6,.75,1.3,16),own.hair,0,2.55,-.4,g);sprite(0xffd58a,.45,.5,3.6,.4,g)}
+ for(const x of[-.25,.25]){mesh(ball(.09,8),0x1a0f1f,x,3.02,.66,g);mesh(ball(.11,8),0xff8f9f,x*1.7,2.8,.57,g).scale.z=.3}
+ g.scale.setScalar(1.15);g.traverse(o=>{if(o.isMesh){o.userData.person=true;clicks.push(o)}});
+ return{g,legs,arms,own,girl}}
+const him=person(CONFIG.zafar,false), her=person(CONFIG.divya,true);
+const couple=[him,her], pos=V(0,0,58);
+let idx=0, joy=0, finale=0;
+
+/* particles: floating hearts, fireworks, confetti */
+const hearts=Array.from({length:45},()=>sprite(0xff5fa8,rnd(.4,1.1),rnd(-30,30),rnd(0,18),rnd(-30,45),S,heartTex));
+const N=1400, fp=new Float32Array(N*3).fill(-99), fc=new Float32Array(N*3), fv=new Float32Array(N*3), life=new Float32Array(N);let cur=0;
+const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(fp,3));fg.setAttribute("color",new THREE.BufferAttribute(fc,3));
+const fw=new THREE.Points(fg,new THREE.PointsMaterial({map:glowTex,size:2.4,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));fw.frustumCulled=false;S.add(fw);
+function burst(x,y,z){const col=new THREE.Color().setHSL(Math.random(),1,.65),sp=rnd(7,14);for(let k=0;k<100;k++){const i=cur++%N,d=V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize().multiplyScalar(sp*rnd(.8,1));fp.set([x,y,z],i*3);fv.set([d.x,d.y,d.z],i*3);fc.set([col.r,col.g,col.b],i*3);life[i]=rnd(1.4,2.4)}boom()}
+const confetti=bulbs(Array.from({length:250},()=>V(rnd(-8,8),rnd(0,14),rnd(-4,5))),g,0xffffff,.45);
+
+/* sound, started by the Enter button */
+let ac,master,song,noise,on=true;
+function audio(){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);d.forEach((_,i)=>d[i]=Math.random()*2-1);
+ const waves=play(350,.05,true),lfo=ac.createOscillator(),amt=ac.createGain();lfo.frequency.value=.13;amt.gain.value=.035;lfo.connect(amt).connect(waves.gain);lfo.start();
+ if(CONFIG.music){song=new Audio(CONFIG.music);song.loop=true;song.volume=.5;song.play().catch(()=>{song=null})}
+ let n=0;const chords=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];
+ setInterval(()=>{if(song||!on||ac.state!="running")return;const c=chords[(n/8|0)%4];tone(c[[0,1,2,3,2,1,2,3][n%8]]*2,.07,1.8);if(n%8==0)c.forEach(f=>tone(f/2,.025,4));n++},450)}
+function tone(f,v,len){const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.04);a.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(a).connect(master);o.start(t);o.stop(t+len)}
+function play(freq,v,loop){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;s.loop=loop;f.type="lowpass";f.frequency.value=freq;a.gain.value=v;s.connect(f).connect(a).connect(master);s.start();return a}
+function boom(){if(!ac||!on)return;const a=play(700,.18,false);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.2)}
+
+/* controls */
+function show(){$("cap").textContent=stops[idx].text;$("back").hidden=idx==0;$("next").textContent=idx==5?"Light up 2027":"Next stop"}
+$("go").onclick=()=>{audio();$("start").hidden=true;$("top").hidden=$("bot").hidden=false;show()};
+$("next").onclick=()=>{if(idx<5){idx++;show()}else{finale=.01;$("bot").hidden=$("top").hidden=true;setTimeout(()=>{if(finale)$("end").classList.add("on")},5000)}};
+$("back").onclick=()=>{idx--;show()};
+$("again").onclick=()=>{finale=0;idx=0;$("end").classList.remove("on");$("top").hidden=$("bot").hidden=false;show()};
+$("music").onclick=()=>{on=!on;master.gain.value=on?1:0;if(song)on?song.play():song.pause();$("music").textContent="Music: "+(on?"on":"off")};
+let look=0;$("dress").onclick=()=>{look++;const c=[0xe8438f,0x8a5cf0,0xd83b4a,0x1fa79a,0xf0a93a,0x3b4a9f,0xf4f0ff];her.own.outfit.color.setHex(c[look%7]);him.own.outfit.color.setHex(c[(look+5)%7])};
+const ray=new THREE.Raycaster(), tap=new THREE.Vector2();let picked=null;
+R.domElement.addEventListener("pointerdown",e=>{if(!ac||finale)return;tap.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(tap,cam);const hit=ray.intersectObjects(clicks)[0];if(!hit)return;const o=hit.object;
+ if(o.userData.screen){slide++;drawScreen()}
+ if(o.userData.photo)picked=picked==o.parent?null:o.parent;
+ if(o.userData.person){joy=2.5;for(let i=0;i<12;i++)hearts[i].position.set(pos.x+rnd(-2,2),rnd(1,4),pos.z+rnd(-2,2))}});
+
+/* loop */
+const clock=new THREE.Clock(), camLook=V(0,4,29), tmp=V(0,0,0);let t=0,timer=0;
+cam.position.set(40,40,90);document.fonts.ready.then(drawScreen);drawScreen();
+R.setAnimationLoop(()=>{
+ const dt=Math.min(clock.getDelta(),.05);t+=dt;joy=Math.max(0,joy-dt);
+ const stop=stops[idx], goal=ac?stop.at:pos;
+ tmp.subVectors(goal,pos);const dist=tmp.length(), walking=dist>.15;
+ if(walking){tmp.normalize();pos.addScaledVector(tmp,Math.min(dist,9*dt))}
+ const face=walking?Math.atan2(tmp.x,tmp.z):Math.atan2(stop.look.x-pos.x,stop.look.z-pos.z);
+ couple.forEach((p,i)=>{const side=i?1:-1;
+  p.g.position.set(pos.x+Math.cos(face)*side*.85,walking?Math.abs(Math.sin(t*9+i))*.15:joy?Math.abs(Math.sin(t*8+i*.5))*.8:Math.sin(t*2+i)*.04,pos.z-Math.sin(face)*side*.85);
+  p.g.rotation.y=face+(!walking&&(idx==1||joy)?-side*.8:0);
+  p.legs.forEach((l,j)=>l.rotation.x=walking?Math.sin(t*9+j*Math.PI)*.6:0);
+  p.arms.forEach((a,j)=>{const inner=j==(i?0:1);a.rotation.x=walking&&!inner?Math.sin(t*9+j*Math.PI+Math.PI)*.5:0;a.rotation.z=(j?1:-1)*(inner?.65:joy||idx==5&&!walking?2.4+Math.sin(t*6)*.3:.15)})});
+ const k=1-Math.exp(-dt*(finale?.5:1.8));
+ if(finale){finale+=dt;const a=finale*.07;cam.position.lerp(tmp.set(Math.sin(a)*75,38,Math.cos(a)*95),k);camLook.lerp(tmp.set(0,16,0),k)}
+ else if(ac){cam.position.lerp(tmp.copy(stop.cam).add(V(Math.sin(t*.4)*.6,Math.sin(t*.7)*.3,0)),k);camLook.lerp(stop.look,k)}
+ else{cam.position.set(Math.sin(t*.1)*30,24,75);camLook.set(0,3,0)}
+ cam.lookAt(camLook);
+ for(let i=0;i<seaPos.count;i++)seaPos.setZ(i,Math.sin(seaPos.getX(i)*.08+t)*Math.cos(seaPos.getY(i)*.09+t*.8)*.45);seaPos.needsUpdate=true;
+ wheel.rotation.z+=dt*.25;cabins.forEach(c=>c.rotation.z=-wheel.rotation.z);
+ frames.forEach((f,i)=>{const s=f==picked?1.7:1+Math.sin(t*2+i)*.02;f.scale.lerp(tmp.set(s,s,1),.12);f.position.z+=((f==picked?1.5:0)-f.position.z)*.12});
+ tiles.forEach((m,i)=>m.material.color.setHSL((i*.13+t*.15)%1,.8,.55));
+ balloons.forEach((b,i)=>b.position.y+=Math.sin(t*1.5+i)*.008);
+ hearts.forEach(h=>{h.position.y+=dt*1.2;if(h.position.y>20)h.position.y=0});
+ confetti.position.y=-(t*2%7);confetti.material.color.setHSL(t*.3%1,.9,.7);
+ timer-=dt;if(ac&&timer<0&&(finale||idx>=4)){timer=finale?.3:1.3;if(finale){burst(rnd(-60,60),rnd(22,55),rnd(-50,20))}else{const c=stop.look;burst(c.x*1.7+rnd(-10,10),rnd(18,28),c.z*1.7+rnd(-10,10))}}
+ for(let i=0;i<N;i++){if(life[i]<=0)continue;life[i]-=dt;const j=i*3;fv[j+1]-=4*dt;for(let a=0;a<3;a++){fp[j+a]+=fv[j+a]*dt;fv[j+a]*=.98;fc[j+a]*=.985}if(life[i]<=0)fp[j+1]=-999}
+ fg.attributes.position.needsUpdate=fg.attributes.color.needsUpdate=true;
+ R.render(S,cam)});
+</script></body></html>
